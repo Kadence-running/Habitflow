@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HabitFlow - Tracker d'habitudes et objectifs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="background-glow"></div>
+  <header class="topbar glass">
+    <div class="brand">
+      <span class="brand-logo">HF</span>
+      <div>
+        <h1>HabitFlow</h1>
+        <p>Tracker d'habitudes et d'objectifs</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button id="themeToggle" class="btn btn-secondary">Mode sombre</button>
+      <button id="resetAll" class="btn btn-danger">Réinitialiser</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="left-col">
+      <article class="card glass entrance">
+        <h2>Ajouter une habitude</h2>
+        <form id="habitForm" class="stack-sm">
+          <label>
+            Nom de l'habitude
+            <input id="habitTitle" type="text" maxlength="60" placeholder="Ex: Lire 20 minutes" required />
+          </label>
+          <label>
+            Fréquence
+            <select id="habitFrequency">
+              <option value="daily">Quotidienne</option>
+              <option value="weekly">Hebdomadaire</option>
+            </select>
+          </label>
+          <label>
+            Couleur
+            <input id="habitColor" type="color" value="#6d7cff" />
+          </label>
+          <button class="btn btn-primary" type="submit">Ajouter l'habitude</button>
+        </form>
+      </article>
+
+      <article class="card glass entrance delay-1">
+        <h2>Ajouter un objectif</h2>
+        <form id="goalForm" class="stack-sm">
+          <label>
+            Intitulé de l'objectif
+            <input id="goalTitle" type="text" maxlength="80" placeholder="Ex: Finir un livre ce mois-ci" required />
+          </label>
+          <label>
+            Cible (%)
+            <input id="goalTarget" type="number" min="1" max="100" value="100" required />
+          </label>
+          <label>
+            Échéance
+            <input id="goalDeadline" type="date" />
+          </label>
+          <button class="btn btn-primary" type="submit">Ajouter l'objectif</button>
+        </form>
+      </article>
+
+      <article class="card glass entrance delay-1">
+        <h2>Outils</h2>
+        <div class="stack-sm">
+          <button id="exportData" class="btn btn-secondary tools-main-btn" type="button">Exporter mes donnees</button>
+          <label class="tools-input-group">
+            Importer une sauvegarde JSON
+            <input id="importData" type="file" accept=".json,application/json" />
+          </label>
+          <p class="goal-deadline">Astuce: fais un export chaque semaine pour garder une copie.</p>
+        </div>
+      </article>
+    </section>
+
+    <section class="right-col">
+      <article class="card glass entrance delay-2">
+        <div class="card-header">
+          <h2>Tableau de bord</h2>
+          <div class="chips">
+            <span id="todayDate" class="chip"></span>
+            <span id="streakValue" class="chip chip-success">Série: 0 jour</span>
+          </div>
+        </div>
+        <div class="kpis">
+          <div class="kpi">
+            <p>Habitudes terminées aujourd'hui</p>
+            <strong id="doneToday">0/0</strong>
+          </div>
+          <div class="kpi">
+            <p>Progression globale</p>
+            <strong id="globalProgress">0%</strong>
+          </div>
+          <div class="kpi">
+            <p>Objectifs actifs</p>
+            <strong id="activeGoals">0</strong>
+          </div>
+        </div>
+        <div class="progress-wrap">
+          <div id="globalBar" class="progress-bar"></div>
+        </div>
+        <p id="dailyMessage" class="goal-deadline"></p>
+      </article>
+
+      <article class="card glass entrance delay-2">
+        <div class="card-header">
+          <h2>Activite des 7 derniers jours</h2>
+          <span id="weeklyAverage" class="chip">Moyenne: 0%</span>
+        </div>
+        <div id="weeklyBars" class="weekly-bars"></div>
+      </article>
+
+      <article class="card glass entrance delay-3">
+        <div class="card-header">
+          <h2>Mes habitudes</h2>
+          <div class="inline-actions">
+            <button id="checkAllToday" class="btn btn-secondary btn-sm">Tout cocher</button>
+            <button id="clearToday" class="btn btn-secondary btn-sm">Tout décocher</button>
+          </div>
+        </div>
+        <div class="habit-toolbar">
+          <input id="habitSearch" type="search" placeholder="Rechercher une habitude..." />
+          <div class="habit-filters">
+            <button class="btn btn-secondary btn-sm habit-filter active" data-filter="all" type="button">Toutes</button>
+            <button class="btn btn-secondary btn-sm habit-filter" data-filter="todo" type="button">A faire</button>
+            <button class="btn btn-secondary btn-sm habit-filter" data-filter="done" type="button">Faites</button>
+          </div>
+        </div>
+        <div id="habitsList" class="stack-md"></div>
+      </article>
+
+      <article class="card glass entrance delay-4">
+        <div class="card-header">
+          <h2>Mes objectifs</h2>
+        </div>
+        <div id="goalsList" class="stack-md"></div>
+      </article>
+
+      <article class="card glass entrance delay-4">
+        <div class="card-header">
+          <h2>Agenda Google</h2>
+        </div>
+        <form id="calendarForm" class="stack-sm">
+          <label>
+            Lien d'intégration Google Calendar
+            <input
+              id="calendarUrl"
+              type="url"
+              placeholder="https://calendar.google.com/calendar/embed?src=..."
+              required
+            />
+          </label>
+          <div class="calendar-controls">
+            <span class="calendar-view-label">Vue de l'agenda</span>
+            <div class="calendar-view-switch" role="group" aria-label="Choisir la vue d'agenda">
+              <button class="btn btn-secondary btn-sm calendar-view-btn" type="button" data-mode="DAY">Jour</button>
+              <button class="btn btn-secondary btn-sm calendar-view-btn active" type="button" data-mode="WEEK">Semaine</button>
+              <button class="btn btn-secondary btn-sm calendar-view-btn" type="button" data-mode="MONTH">Mois</button>
+            </div>
+          </div>
+          <div class="inline-actions">
+            <button class="btn btn-primary btn-sm" type="submit">Lier l'agenda</button>
+            <button id="unlinkCalendar" class="btn btn-secondary btn-sm" type="button">Retirer</button>
+          </div>
+        </form>
+        <p id="calendarHint" class="goal-deadline">
+          Utilise un lien public d'intégration (Embed) depuis Google Calendar.
+        </p>
+        <div id="calendarContainer" class="calendar-embed-wrap">
+          <iframe
+            id="calendarFrame"
+            title="Agenda Google"
+            src=""
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+          ></iframe>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <template id="habitItemTemplate">
+    <div class="habit-item">
+      <label class="checkbox-line">
+        <input type="checkbox" class="habit-check" />
+        <span class="habit-title"></span>
+      </label>
+      <div class="habit-meta">
+        <span class="habit-frequency"></span>
+        <button class="btn btn-danger btn-sm delete-habit">Supprimer</button>
+      </div>
+    </div>
+  </template>
+
+  <template id="goalItemTemplate">
+    <div class="goal-item">
+      <div class="goal-top">
+        <div>
+          <h3 class="goal-title"></h3>
+          <p class="goal-deadline"></p>
+        </div>
+        <button class="btn btn-danger btn-sm delete-goal">Supprimer</button>
+      </div>
+      <div class="goal-progress-line">
+        <input type="range" class="goal-range" min="0" max="100" value="0" />
+        <span class="goal-value">0%</span>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-bar goal-bar"></div>
+      </div>
+    </div>
+  </template>
+
+  <script src="./app.js"></script>
+</body>
+</html>
